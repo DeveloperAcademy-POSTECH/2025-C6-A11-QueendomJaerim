@@ -17,12 +17,21 @@ struct GuidingButton {
   let guidingButtonType: GuidingButtonType
   var isLabelHidden = false
 
-  // Figma 아이콘과 같은 그림 크기가 되는 높이
-  private let symbolHeight: CGFloat = 18.5
+  // Figma 아이콘과 같은 그림 크기가 되는 높이. 에셋에 여백이 있어 그림보다 크다.
+  private var symbolHeight: CGFloat { isLabelHidden ? 25.2 : 18.5 }
   private let symbolLabelSpacing: CGFloat = 4
 }
 
 extension GuidingButton {
+  // 라벨 없는 세로 툴에서 Figma의 아이콘 칸 높이
+  private var symbolSlotHeight: CGFloat {
+    switch guidingButtonType {
+    case .frame, .frameChecked: 18
+    case .pen, .penChecked: 21
+    case .magicPen, .magicPenChecked: 23
+    }
+  }
+
   private var title: LocalizedStringKey {
     switch guidingButtonType {
     case .frame:
@@ -70,6 +79,7 @@ extension GuidingButton: View {
               .resizable()
               .scaledToFit()
               .frame(height: symbolHeight)
+              .frame(width: isLabelHidden ? 24 : nil, height: isLabelHidden ? symbolSlotHeight : nil)
 
             if !isLabelHidden {
               Text(title)
@@ -91,6 +101,7 @@ extension GuidingButton: View {
               .resizable()
               .scaledToFit()
               .frame(height: symbolHeight)
+              .frame(width: isLabelHidden ? 24 : nil, height: isLabelHidden ? symbolSlotHeight : nil)
 
             if !isLabelHidden {
               Text(title)
@@ -112,6 +123,7 @@ extension GuidingButton: View {
               .resizable()
               .scaledToFit()
               .frame(height: symbolHeight)
+              .frame(width: isLabelHidden ? 24 : nil, height: isLabelHidden ? symbolSlotHeight : nil)
 
             if !isLabelHidden {
               Text(title)

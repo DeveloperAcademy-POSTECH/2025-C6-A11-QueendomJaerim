@@ -42,13 +42,14 @@ struct PenToolBar: View {
 
   var body: some View {
 
-    let layout = axis == .vertical ? AnyLayout(VStackLayout(spacing: 16)) : AnyLayout(HStackLayout(spacing: 26))
+    let layout = axis == .vertical ? AnyLayout(VStackLayout(spacing: 18)) : AnyLayout(HStackLayout(spacing: 26))
 
     return layout {
       // 실행 취소(내가 그린 현재 strokes가 있거나, 내가 방금 전체삭제한 기록이 있으면 활성)
       PenToolButton(
         penToolType: .undo,
-        isActive: isUndoActive
+        isActive: isUndoActive,
+        axis: axis
       ) {
         onAction(.undo)
       }
@@ -56,7 +57,8 @@ struct PenToolBar: View {
       // 전체 삭제(내가 그린 것만 존재할 때 활성)
       PenToolButton(
         penToolType: .eraser,
-        isActive: isEraserActive
+        isActive: isEraserActive,
+        axis: axis
       ) {
         onAction(.deleteAll)
       }

@@ -8,6 +8,7 @@ enum PenToolType {
 struct PenToolButton {
   let penToolType: PenToolType
   let isActive: Bool
+  var axis: Axis = .horizontal
   let tapAction: () -> Void
 }
 
@@ -26,8 +27,8 @@ extension PenToolButton: View {
   var body: some View {
     Button(action: tapAction) {
       Image(systemName: iconName)
-        .font(.system(size: 18, weight: .light))
-        .frame(height: 21)
+        .font(.system(size: axis == .vertical ? 17 : 18, weight: axis == .vertical ? .regular : .light))
+        .frame(height: axis == .vertical ? 20 : 21)
         .foregroundStyle(isActive ? .offWhite : .gray600)
     }
     .disabled(!isActive)

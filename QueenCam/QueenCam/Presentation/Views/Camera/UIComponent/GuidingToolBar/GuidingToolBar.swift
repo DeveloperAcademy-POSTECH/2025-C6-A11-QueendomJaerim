@@ -50,7 +50,7 @@ extension CameraView.GuidingToolBar {
 
   // 세로 모음에서 매직펜만 남으면 Figma처럼 원 모양이 된다.
   private var verticalPadding: CGFloat {
-    activeTool == .maginPen ? 12 : 20
+    activeTool == .maginPen ? 15 : 22
   }
 }
 
@@ -74,7 +74,7 @@ extension CameraView.GuidingToolBar: View {
     }
     .padding(
       isVertical
-        ? EdgeInsets(top: verticalPadding, leading: 12, bottom: verticalPadding, trailing: 12)
+        ? EdgeInsets(top: verticalPadding, leading: 14, bottom: verticalPadding, trailing: 14)
         : EdgeInsets(top: 10, leading: 24, bottom: 12, trailing: 24)
     )
     .glassEffect(.clear, in: .rect(cornerRadius: 99))
@@ -83,7 +83,7 @@ extension CameraView.GuidingToolBar: View {
   /// 어떤 가이딩 툴도 선택하지 않았을 때 나오는 툴바
   var guidingTools: some View {
     let layout = isVertical
-      ? AnyLayout(VStackLayout(spacing: 24))
+      ? AnyLayout(VStackLayout(spacing: 26))
       : AnyLayout(HStackLayout(alignment: .center, spacing: 32))
 
     return layout {
@@ -165,8 +165,8 @@ extension CameraView.GuidingToolBar: View {
         }
       }) {
         Image(systemName: "plus")
-          .font(.system(size: 18, weight: .light))
-          .frame(height: 21)
+          .font(.system(size: isVertical ? 17 : 18, weight: isVertical ? .regular : .light))
+          .frame(height: isVertical ? 20 : 21)
           .foregroundStyle(frameViewModel.frames.isEmpty ? .offWhite : .gray600)
           .padding(.trailing, isVertical ? 0 : 8)
       }
@@ -177,8 +177,8 @@ extension CameraView.GuidingToolBar: View {
         frameViewModel.deleteAll()
       }) {
         Image(systemName: "trash")
-          .font(.system(size: 18, weight: .light))
-          .frame(height: 21)
+          .font(.system(size: isVertical ? 17 : 18, weight: isVertical ? .regular : .light))
+          .frame(height: isVertical ? 20 : 21)
           .foregroundStyle(frameViewModel.frames.isEmpty ? .gray600 : .offWhite)
       }
       .disabled(frameViewModel.frames.isEmpty)
@@ -246,14 +246,15 @@ private extension CameraView.GuidingToolBar {
 
     var body: some View {
       if axis == .vertical {
-        VStack(spacing: 17) {
+        VStack(spacing: 19) {
           primaryButton()
 
           Rectangle()
             .fill(.gray900)
             .frame(width: 22, height: 1)
+            .frame(height: 0)  // 선이 툴 높이를 늘리지 않게 한다
 
-          VStack(spacing: 16) {
+          VStack(spacing: 18) {
             commandButtons()
           }
         }
