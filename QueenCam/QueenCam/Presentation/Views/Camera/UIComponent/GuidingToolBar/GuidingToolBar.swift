@@ -48,9 +48,41 @@ extension CameraView.GuidingToolBar {
     frameViewModel.isFrameEnabled && frameViewModel.frameOwnerRole != currentRole
   }
 
+  // 아래 여백 값들은 툴의 간격·여백을 버튼에 나눠 준 것이다. 칸 사이에 빈틈이 없어야 터치가 뒤로 새지 않는다.
+  private func toolInsets(isFirst: Bool, isLast: Bool) -> EdgeInsets {
+    isVertical
+      ? EdgeInsets(top: isFirst ? 22 : 13, leading: 14, bottom: isLast ? 22 : 13, trailing: 14)
+      : EdgeInsets(top: 10, leading: isFirst ? 24 : 16, bottom: 12, trailing: isLast ? 24 : 16)
+  }
+
+  private var primaryInsets: EdgeInsets {
+    isVertical
+      ? EdgeInsets(top: 22, leading: 14, bottom: 19, trailing: 14)
+      : EdgeInsets(top: 10, leading: 24, bottom: 12, trailing: 20)
+  }
+
+  private var firstCommandInsets: EdgeInsets {
+    isVertical
+      ? EdgeInsets(top: 19, leading: 14, bottom: 9, trailing: 14)
+      : EdgeInsets(top: 10, leading: 20, bottom: 12, trailing: 13)
+  }
+
+  private var lastCommandInsets: EdgeInsets {
+    isVertical
+      ? EdgeInsets(top: 9, leading: 14, bottom: 22, trailing: 14)
+      : EdgeInsets(top: 10, leading: 13, bottom: 12, trailing: 24)
+  }
+
   // 세로 모음에서 매직펜만 남으면 Figma처럼 원 모양이 된다.
-  private var verticalPadding: CGFloat {
-    activeTool == .maginPen ? 15 : 22
+  private var singleInsets: EdgeInsets {
+    isVertical
+      ? EdgeInsets(top: 15, leading: 14, bottom: 15, trailing: 14)
+      : EdgeInsets(top: 10, leading: 24, bottom: 12, trailing: 24)
+  }
+
+  // 가로 하위 툴은 구분선 높이만큼 버튼도 커야 칸이 위아래로 꽉 찬다.
+  private var primaryMinHeight: CGFloat? {
+    isVertical ? nil : 39
   }
 }
 
@@ -72,19 +104,17 @@ extension CameraView.GuidingToolBar: View {
         guidingTools
       }
     }
-    .padding(
-      isVertical
-        ? EdgeInsets(top: verticalPadding, leading: 14, bottom: verticalPadding, trailing: 14)
-        : EdgeInsets(top: 10, leading: 24, bottom: 12, trailing: 24)
-    )
     .glassEffect(.clear, in: .rect(cornerRadius: 99))
+    // 눌 수 없는 버튼의 터치가 뒤의 프리뷰로 넘어가지 않게 여기서 받는다.
+    .contentShape(.rect(cornerRadius: 99))
+    .onTapGesture {}
   }
 
   /// 어떤 가이딩 툴도 선택하지 않았을 때 나오는 툴바
   var guidingTools: some View {
     let layout = isVertical
-      ? AnyLayout(VStackLayout(spacing: 26))
-      : AnyLayout(HStackLayout(alignment: .center, spacing: 32))
+      ? AnyLayout(VStackLayout(spacing: 0))
+      : AnyLayout(HStackLayout(alignment: .center, spacing: 0))
 
     return layout {
       // 프레임
@@ -101,7 +131,8 @@ extension CameraView.GuidingToolBar: View {
           }
         },
         guidingButtonType: .frame,
-        isLabelHidden: isVertical
+        isLabelHidden: isVertical,
+        hitInsets: toolInsets(isFirst: true, isLast: false)
       )
       .matchedGeometryEffect(id: "frameButton", in: toggledToolNamespace)
       .disabled(disabledByPeer)
@@ -119,7 +150,8 @@ extension CameraView.GuidingToolBar: View {
           }
         },
         guidingButtonType: .pen,
-        isLabelHidden: isVertical
+        isLabelHidden: isVertical,
+        hitInsets: toolInsets(isFirst: false, isLast: false)
       )
       .matchedGeometryEffect(id: "penButton", in: toggledToolNamespace)
 
@@ -136,7 +168,8 @@ extension CameraView.GuidingToolBar: View {
           }
         },
         guidingButtonType: .magicPen,
-        isLabelHidden: isVertical
+        isLabelHidden: isVertical,
+        hitInsets: toolInsets(isFirst: false, isLast: true)
       )
       .matchedGeometryEffect(id: "magicPenButton", in: toggledToolNamespace)
     }
@@ -154,7 +187,9 @@ extension CameraView.GuidingToolBar: View {
           frameViewModel.requestFrameOwnership(false, currentRole)  // 상대편 프레임 비활성화 상태 제거(소유자 해제 전파)
         },
         guidingButtonType: .frameChecked,
-        isLabelHidden: isVertical
+        isLabelHidden: isVertical,
+        hitInsets: primaryInsets,
+        minHeight: primaryMinHeight
       )
       .matchedGeometryEffect(id: "frameButton", in: toggledToolNamespace)
     } commandButtons: {
@@ -166,9 +201,11 @@ extension CameraView.GuidingToolBar: View {
       }) {
         Image(systemName: "plus")
           .font(.system(size: isVertical ? 17 : 18, weight: isVertical ? .regular : .light))
-          .frame(height: isVertical ? 20 : 21)
+          .frame(width: isVertical ? 24 : nil, height: isVertical ? 20 : 39)
           .foregroundStyle(frameViewModel.frames.isEmpty ? .offWhite : .gray600)
           .padding(.trailing, isVertical ? 0 : 8)
+          .padding(firstCommandInsets)
+          .contentShape(.rect)
       }
       .disabled(!frameViewModel.frames.isEmpty)
 
@@ -178,8 +215,10 @@ extension CameraView.GuidingToolBar: View {
       }) {
         Image(systemName: "trash")
           .font(.system(size: isVertical ? 17 : 18, weight: isVertical ? .regular : .light))
-          .frame(height: isVertical ? 20 : 21)
+          .frame(width: isVertical ? 24 : nil, height: isVertical ? 20 : 39)
           .foregroundStyle(frameViewModel.frames.isEmpty ? .gray600 : .offWhite)
+          .padding(lastCommandInsets)
+          .contentShape(.rect)
       }
       .disabled(frameViewModel.frames.isEmpty)
     }
@@ -202,12 +241,19 @@ extension CameraView.GuidingToolBar: View {
           }
         },
         guidingButtonType: .penChecked,
-        isLabelHidden: isVertical
+        isLabelHidden: isVertical,
+        hitInsets: primaryInsets,
+        minHeight: primaryMinHeight
       )
       .matchedGeometryEffect(id: "penButton", in: toggledToolNamespace)
     } commandButtons: {
       // MARK: - 펜 툴바 Undo / clearAll
-      PenToolBar(penViewModel: penViewModel, axis: axis) { action in
+      PenToolBar(
+        penViewModel: penViewModel,
+        axis: axis,
+        undoInsets: firstCommandInsets,
+        eraserInsets: lastCommandInsets
+      ) { action in
         switch action {
         case .deleteAll:
           penViewModel.deleteAll()
@@ -232,7 +278,8 @@ extension CameraView.GuidingToolBar: View {
         }
       },
       guidingButtonType: .magicPenChecked,
-      isLabelHidden: isVertical
+      isLabelHidden: isVertical,
+      hitInsets: singleInsets
     )
     .matchedGeometryEffect(id: "magicPenButton", in: toggledToolNamespace)
   }
@@ -246,7 +293,7 @@ private extension CameraView.GuidingToolBar {
 
     var body: some View {
       if axis == .vertical {
-        VStack(spacing: 19) {
+        VStack(spacing: 0) {
           primaryButton()
 
           Rectangle()
@@ -254,19 +301,21 @@ private extension CameraView.GuidingToolBar {
             .frame(width: 22, height: 1)
             .frame(height: 0)  // 선이 툴 높이를 늘리지 않게 한다
 
-          VStack(spacing: 18) {
+          VStack(spacing: 0) {
             commandButtons()
           }
         }
       } else {
-        HStack(spacing: 20) {
+        HStack(spacing: 0) {
           primaryButton()
 
           Rectangle()
             .fill(.gray900)
             .frame(width: 1, height: 39)
+            .padding(.top, 10)
+            .padding(.bottom, 12)
 
-          HStack(spacing: 26) {
+          HStack(spacing: 0) {
             commandButtons()
           }
         }

@@ -16,6 +16,9 @@ struct GuidingButton {
   let tapAction: () -> Void
   let guidingButtonType: GuidingButtonType
   var isLabelHidden = false
+  /// 툴의 간격·여백까지 버튼이 터치를 받게 하는 안쪽 여백
+  var hitInsets = EdgeInsets()
+  var minHeight: CGFloat?
 
   // Figma 아이콘과 같은 그림 크기가 되는 높이. 에셋에 여백이 있어 그림보다 크다.
   private var symbolHeight: CGFloat { isLabelHidden ? 25.2 : 18.5 }
@@ -86,6 +89,9 @@ extension GuidingButton: View {
                 .typo(.sfR10)
             }
           }
+          .frame(minHeight: minHeight)
+          .padding(hitInsets)
+          .contentShape(.rect)
           .foregroundStyle(
             isDisabled
               ? (isActive ? .modelDisabled : .disabled)
@@ -108,6 +114,9 @@ extension GuidingButton: View {
                 .typo(.sfR10)
             }
           }
+          .frame(minHeight: minHeight)
+          .padding(hitInsets)
+          .contentShape(.rect)
           .foregroundStyle(
             isDisabled
               ? (isActive ? .photographerDisabled : .disabled)
@@ -130,6 +139,9 @@ extension GuidingButton: View {
                 .typo(.sfR10)
             }
           }
+          .frame(minHeight: minHeight)
+          .padding(hitInsets)
+          .contentShape(.rect)
           .foregroundStyle(
             isDisabled
               ? (isActive ? .photographerDisabled : .disabled)

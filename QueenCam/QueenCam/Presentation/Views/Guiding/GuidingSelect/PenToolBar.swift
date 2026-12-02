@@ -10,6 +10,8 @@ import SwiftUI
 struct PenToolBar: View {
   var penViewModel: PenViewModel
   var axis: Axis = .horizontal
+  var undoInsets = EdgeInsets()
+  var eraserInsets = EdgeInsets()
   var onAction: (ToolBarAction) -> Void
 
   private var myRole: Role {
@@ -42,14 +44,15 @@ struct PenToolBar: View {
 
   var body: some View {
 
-    let layout = axis == .vertical ? AnyLayout(VStackLayout(spacing: 18)) : AnyLayout(HStackLayout(spacing: 26))
+    let layout = axis == .vertical ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
 
     return layout {
       // 실행 취소(내가 그린 현재 strokes가 있거나, 내가 방금 전체삭제한 기록이 있으면 활성)
       PenToolButton(
         penToolType: .undo,
         isActive: isUndoActive,
-        axis: axis
+        axis: axis,
+        hitInsets: undoInsets
       ) {
         onAction(.undo)
       }
@@ -58,7 +61,8 @@ struct PenToolBar: View {
       PenToolButton(
         penToolType: .eraser,
         isActive: isEraserActive,
-        axis: axis
+        axis: axis,
+        hitInsets: eraserInsets
       ) {
         onAction(.deleteAll)
       }
