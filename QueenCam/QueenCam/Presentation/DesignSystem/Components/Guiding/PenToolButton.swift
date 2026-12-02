@@ -8,6 +8,8 @@ enum PenToolType {
 struct PenToolButton {
   let penToolType: PenToolType
   let isActive: Bool
+  var axis: Axis = .horizontal
+  var hitInsets = EdgeInsets()
   let tapAction: () -> Void
 }
 
@@ -26,9 +28,11 @@ extension PenToolButton: View {
   var body: some View {
     Button(action: tapAction) {
       Image(systemName: iconName)
-        .font(.system(size: 18, weight: .light))
-        .frame(height: 21)
+        .font(.system(size: axis == .vertical ? 17 : 18, weight: axis == .vertical ? .regular : .light))
+        .frame(width: axis == .vertical ? 24 : nil, height: axis == .vertical ? 20 : 39)
         .foregroundStyle(isActive ? .offWhite : .gray600)
+        .padding(hitInsets)
+        .contentShape(.rect)
     }
     .disabled(!isActive)
   }

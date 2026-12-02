@@ -2,7 +2,9 @@ import SwiftUI
 
 struct CameraSettingButton {
   let title: LocalizedStringKey
-  let systemName: String
+  var systemName = ""
+  /// SF Symbol 대신 에셋 이미지를 쓰는 버튼
+  var imageResource: ImageResource?
   let isActive: Bool
   let tapAction: () -> Void
   let isToolBar: Bool
@@ -26,11 +28,21 @@ extension CameraSettingButton: View {
         Button(action: { tapAction() }) {
           Circle()
             .fill(.black.opacity(0.5))
-            .frame(width: 69, height: 69)
+            .frame(width: 66, height: 66)
             .overlay {
-              Image(systemName: systemName)
-                .font(.system(size: 28))
-                .foregroundStyle(isActive ? .photographerPrimary : .offWhite)
+              Group {
+                if let imageResource {
+                  Image(imageResource)
+                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: 26, height: 26)
+                    .accessibilityLabel(title)
+                } else {
+                  Image(systemName: systemName)
+                    .font(.system(size: 28))
+                }
+              }
+              .foregroundStyle(isActive ? .photographerPrimary : .offWhite)
             }
         }
 
