@@ -49,10 +49,14 @@ extension CameraView.GuidingToolBar {
   }
 
   // 아래 여백 값들은 툴의 간격·여백을 버튼에 나눠 준 것이다. 칸 사이에 빈틈이 없어야 터치가 뒤로 새지 않는다.
-  private func toolInsets(isFirst: Bool, isLast: Bool) -> EdgeInsets {
-    isVertical
-      ? EdgeInsets(top: isFirst ? 22 : 13, leading: 14, bottom: isLast ? 22 : 13, trailing: 14)
-      : EdgeInsets(top: 10, leading: isFirst ? 24 : 16, bottom: 12, trailing: isLast ? 24 : 16)
+  // 세로 기본 툴은 세 칸의 높이를 똑같이 두고, 아이콘 자리는 시안 그대로 둔다.
+  private func toolInsets(index: Int, iconTop: CGFloat, iconHeight: CGFloat) -> EdgeInsets {
+    if isVertical {
+      let cellHeight: CGFloat = 158 / 3
+      let top = iconTop - cellHeight * CGFloat(index)
+      return EdgeInsets(top: top, leading: 14, bottom: cellHeight - top - iconHeight, trailing: 14)
+    }
+    return EdgeInsets(top: 10, leading: index == 0 ? 24 : 16, bottom: 12, trailing: index == 2 ? 24 : 16)
   }
 
   private var primaryInsets: EdgeInsets {
@@ -63,13 +67,13 @@ extension CameraView.GuidingToolBar {
 
   private var firstCommandInsets: EdgeInsets {
     isVertical
-      ? EdgeInsets(top: 19, leading: 14, bottom: 9, trailing: 14)
+      ? EdgeInsets(top: 19, leading: 14, bottom: 10.5, trailing: 14)
       : EdgeInsets(top: 10, leading: 20, bottom: 12, trailing: 13)
   }
 
   private var lastCommandInsets: EdgeInsets {
     isVertical
-      ? EdgeInsets(top: 9, leading: 14, bottom: 22, trailing: 14)
+      ? EdgeInsets(top: 7.5, leading: 14, bottom: 22, trailing: 14)
       : EdgeInsets(top: 10, leading: 13, bottom: 12, trailing: 24)
   }
 
@@ -132,7 +136,7 @@ extension CameraView.GuidingToolBar: View {
         },
         guidingButtonType: .frame,
         isLabelHidden: isVertical,
-        hitInsets: toolInsets(isFirst: true, isLast: false)
+        hitInsets: toolInsets(index: 0, iconTop: 22, iconHeight: 18)
       )
       .matchedGeometryEffect(id: "frameButton", in: toggledToolNamespace)
       .disabled(disabledByPeer)
@@ -151,7 +155,7 @@ extension CameraView.GuidingToolBar: View {
         },
         guidingButtonType: .pen,
         isLabelHidden: isVertical,
-        hitInsets: toolInsets(isFirst: false, isLast: false)
+        hitInsets: toolInsets(index: 1, iconTop: 66, iconHeight: 21)
       )
       .matchedGeometryEffect(id: "penButton", in: toggledToolNamespace)
 
@@ -169,7 +173,7 @@ extension CameraView.GuidingToolBar: View {
         },
         guidingButtonType: .magicPen,
         isLabelHidden: isVertical,
-        hitInsets: toolInsets(isFirst: false, isLast: true)
+        hitInsets: toolInsets(index: 2, iconTop: 113, iconHeight: 23)
       )
       .matchedGeometryEffect(id: "magicPenButton", in: toggledToolNamespace)
     }
