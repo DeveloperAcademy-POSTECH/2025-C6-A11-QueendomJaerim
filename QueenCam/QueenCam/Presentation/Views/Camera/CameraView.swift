@@ -254,6 +254,7 @@ extension CameraView: View {
             .padding(.top, Self.topToolBarTopInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
+        .animation(.easeInOut(duration: 0.35), value: previewRatio)
         .onChange(of: previewSize.width, initial: true) { _, width in
           cameraViewModel.previewWidth = width
         }
