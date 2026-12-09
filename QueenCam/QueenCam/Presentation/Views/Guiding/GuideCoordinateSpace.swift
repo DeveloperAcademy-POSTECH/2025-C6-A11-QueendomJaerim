@@ -34,15 +34,18 @@ struct GuideLayout {
   let box: CGSize
   /// 프리뷰 안에서 가이드 영역 가운데의 세로 위치
   let centerY: CGFloat
-  /// 프리뷰가 가이드 영역보다 위·아래로 더 길 때 더 그려야 하는 높이
+  /// 가이드 영역 위·아래로 더 그리는 높이. 지금 비율과 상관없이 16:9 프리뷰 기준이다
   let overdraw: GuideOverdraw
 
   init(previewSize: CGSize, ratio: PhotoAspectRatio) {
     box = PhotoAspectRatioGeometry.previewSize(width: previewSize.width, ratio: .ratio4x3)
     centerY = previewSize.height / 2 + PhotoAspectRatioGeometry.guideCenterOffset(previewWidth: previewSize.width, ratio: ratio)
+    // 늘림 값은 애니메이션되지 않아서, 비율마다 다르면 전환 중 그림이 흔들린다. 가장 긴 16:9 기준으로 고정한다.
+    let wideHeight = PhotoAspectRatioGeometry.previewSize(width: previewSize.width, ratio: .ratio16x9).height
+    let wideCenterY = wideHeight / 2 + PhotoAspectRatioGeometry.guideCenterOffset(previewWidth: previewSize.width, ratio: .ratio16x9)
     overdraw = GuideOverdraw(
-      top: max(0, centerY - box.height / 2),
-      bottom: max(0, previewSize.height - (centerY + box.height / 2))
+      top: max(0, wideCenterY - box.height / 2),
+      bottom: max(0, wideHeight - (wideCenterY + box.height / 2))
     )
   }
 
@@ -100,5 +103,7 @@ struct GuideCanvas: View {
     }
     .padding(.top, -overdraw.top)
     .padding(.bottom, -overdraw.bottom)
+    // 4:3·1:1에서는 늘린 부분이 프리뷰 밖 버튼을 덮을 수 있어 터치를 받지 않는다. 그리기 입력은 따로 받는다.
+    .allowsHitTesting(false)
   }
 }
