@@ -19,6 +19,30 @@
 
 ### Security
 
+## [1.3.0] - 2026-12-09
+
+### Added
+
+- 카메라 바구니에 촬영 비율 버튼 추가. 누를 때마다 4:3 → 16:9 → 1:1로 바뀌고 상단 비율 버튼과 함께 바뀐다
+
+### Changed
+
+- 16:9와 짧은 화면의 세로 가이드 툴을 새 시안 크기로 확대
+- 16:9 비율에서 상태 안내 문구와 위쪽 레퍼런스를 바구니 줄 아래로 옮겨 위쪽 도구와 겹치지 않게 변경
+- 촬영 비율(1:1·16:9)을 바꿔도 펜과 프레임이 그린 자리와 크기를 그대로 유지하도록 변경. 가이드를 4:3 영역 기준으로 그리고, 잘린 프레임은 만지면 프리뷰 안으로 들어오며, 펜 합성 저장도 같은 기준을 사용한다
+- 촬영 비율을 바꾸면 작가·모델 화면의 프리뷰와 버튼이 부드럽게 바뀌도록 애니메이션 추가. 모델 화면은 전환 중 영상이 끊기지 않는다
+- 연결 가능한 최소 앱 버전을 1.1.7에서 1.3.0으로 올림. 촬영 비율 신호를 모르는 1.3.0 미만 앱과는 연결되지 않고 업데이트 안내가 뜬다
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+- 가이드 툴의 버튼 사이나 여백을 누르면 뒤의 프리뷰에 초점이 잡히거나 펜 점이 찍히던 문제 수정
+
+### Security
+
 ## [1.2.3] - 2026-11-15
 
 ### Added
@@ -601,7 +625,8 @@
 - Wi-Fi Aware 연결 후, 라이브 포토 촬영 시 앱이 크래시되는 문제
 - 레퍼런스 삭제 후 재등록에 관한 상태 초기화 문제
 
-[Unreleased]: https://github.com/DeveloperAcademy-POSTECH/2025-C6-A11-QueendomJaerim/compare/v1.2.3...HEAD
+[Unreleased]: https://github.com/DeveloperAcademy-POSTECH/2025-C6-A11-QueendomJaerim/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/DeveloperAcademy-POSTECH/2025-C6-A11-QueendomJaerim/compare/v1.2.3...v1.3.0
 [1.2.3]: https://github.com/DeveloperAcademy-POSTECH/2025-C6-A11-QueendomJaerim/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/DeveloperAcademy-POSTECH/2025-C6-A11-QueendomJaerim/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/DeveloperAcademy-POSTECH/2025-C6-A11-QueendomJaerim/compare/v1.2.0...v1.2.1

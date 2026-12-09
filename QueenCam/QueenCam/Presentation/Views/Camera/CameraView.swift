@@ -60,23 +60,6 @@ extension CameraView {
     }
   }
 
-  private var flashImage: String {
-    switch cameraViewModel.isFlashMode {
-    case .off:
-      return "bolt.slash"
-    case .on:
-      return "bolt.fill"
-    case .auto:
-      return "bolt.badge.a"
-    @unknown default:
-      return "bolt.slash"
-    }
-  }
-
-  private var liveImage: String {
-    cameraViewModel.isLivePhotoOn ? "livephoto" : "livephoto.slash"
-  }
-
   private var isPermissionGranted: Bool {
     cameraViewModel.isCameraPermissionGranted && cameraViewModel.isCameraPermissionGranted
   }
@@ -137,38 +120,6 @@ extension CameraView {
 }
 
 extension CameraView: View {
-  private var bottomCameraSettingTool: some View {
-    HStack(spacing: 50) {
-      CameraSettingButton(
-        title: "플래시",
-        systemName: flashImage,
-        isActive: cameraViewModel.isFlashMode != .off,
-        tapAction: { cameraViewModel.switchFlashMode() },
-        isToolBar: false
-      )
-
-      CameraSettingButton(
-        title: "LIVE",
-        systemName: liveImage,
-        isActive: cameraViewModel.isLivePhotoOn,
-        tapAction: { cameraViewModel.switchLivePhoto() },
-        isToolBar: false
-      )
-
-      CameraSettingButton(
-        title: "그리드",
-        systemName: "grid",
-        isActive: cameraViewModel.isShowGrid,
-        tapAction: { cameraViewModel.switchGrid() },
-        isToolBar: false
-      )
-    }
-    .frame(width: 377, height: 192)
-    // tint만 쓰면 검은 화면 위에서 너무 어두워져 채움을 따로 둔다.
-    .background(Color.hex333333.opacity(0.9), in: .rect(cornerRadius: 59))
-    .glassEffect(.regular, in: .rect(cornerRadius: 59))
-  }
-
   private var topToolBar: some View {
     TopToolBarView(
       connectedDeviceName: connectionViewModel.connectedDeviceName,
@@ -303,6 +254,7 @@ extension CameraView: View {
             .padding(.top, Self.topToolBarTopInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
+        .animation(.easeInOut(duration: 0.35), value: previewRatio)
         .onChange(of: previewSize.width, initial: true) { _, width in
           cameraViewModel.previewWidth = width
         }
@@ -341,7 +293,7 @@ extension CameraView: View {
         VStack {
           Spacer()
 
-          bottomCameraSettingTool
+          CameraSettingTool(cameraViewModel: cameraViewModel)
         }
         .padding(.bottom, 12)
         .transition(.move(edge: .bottom))

@@ -262,7 +262,7 @@ struct CameraViewModelAspectRatioSyncTests {
   }
 }
 
-private let compatibleVersion = VersionExchangePayload(version: VersionUtils.currentVersion, requiredMinimumVersion: 0)
+private let compatibleVersion = VersionExchangePayload(version: VersionUtils.minimumVersionCompatibleWith, requiredMinimumVersion: 0)
 
 // MARK: - Helpers
 

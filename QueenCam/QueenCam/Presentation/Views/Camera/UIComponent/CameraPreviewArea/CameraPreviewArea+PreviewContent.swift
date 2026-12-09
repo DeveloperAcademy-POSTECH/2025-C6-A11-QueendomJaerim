@@ -18,9 +18,12 @@ extension CameraView.CameraPreviewArea {
           previewWidth: proxy.size.width,
           ratio: cameraViewModel.photoAspectRatio
         )
+        // 영상 뷰의 크기를 바꾸면 전환이 끊겨 보여서, 4:3 크기로 두고 16:9 확대는 배율로 보인다.
+        let baseFeedSize = PhotoAspectRatioGeometry.cameraFeedSize(previewWidth: proxy.size.width, ratio: .ratio4x3)
+        let feedScale = baseFeedSize.width > 0 ? feedSize.width / baseFeedSize.width : 1
 
         CameraPreview(session: cameraViewModel.cameraManager.session)
-          .frame(width: feedSize.width, height: feedSize.height)
+          .frame(width: baseFeedSize.width, height: baseFeedSize.height)
           .onCameraCaptureEvent { event in
             if event.phase == .ended {
               if cameraViewModel.isShutterEnabled {
@@ -41,7 +44,7 @@ extension CameraView.CameraPreviewArea {
           )
           .overlay {  // 초점
             if isFocused {
-              CameraView.FocusView(position: $focusLocation)
+              CameraView.FocusView(position: $focusLocation, previewScale: feedScale)
                 .onAppear {
                   withAnimation {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
@@ -52,6 +55,8 @@ extension CameraView.CameraPreviewArea {
                 }
             }
           }
+          // 탭 좌표가 영상 좌표와 같도록 제스처·초점 표시는 배율보다 먼저 붙인다.
+          .scaleEffect(feedScale)
           .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
       }
       .clipped()
@@ -62,7 +67,8 @@ extension CameraView.CameraPreviewArea {
       Color.clear
         .overlay {
           modelPreviewPlayer
-            .frame(width: modelFeedSize.width, height: modelFeedSize.height)
+            .frame(width: modelBaseFeedSize.width, height: modelBaseFeedSize.height)
+            .scaleEffect(modelBaseFeedSize.width > 0 ? modelFeedSize.width / modelBaseFeedSize.width : 1)
         }
         .clipped()
     }
@@ -75,6 +81,11 @@ extension CameraView.CameraPreviewArea {
     #else
     PreviewPlayerView(previewModel: previewModel)
     #endif
+  }
+
+  /// 작가 화면처럼 영상 뷰는 4:3 크기로 두고 16:9 확대는 배율로 보인다.
+  private var modelBaseFeedSize: CGSize {
+    PhotoAspectRatioGeometry.cameraFeedSize(previewWidth: cameraViewModel.previewWidth, ratio: .ratio4x3)
   }
 
   private var modelFeedSize: CGSize {
