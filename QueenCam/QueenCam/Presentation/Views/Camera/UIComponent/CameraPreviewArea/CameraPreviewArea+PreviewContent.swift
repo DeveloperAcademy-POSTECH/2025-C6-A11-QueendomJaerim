@@ -67,7 +67,8 @@ extension CameraView.CameraPreviewArea {
       Color.clear
         .overlay {
           modelPreviewPlayer
-            .frame(width: modelFeedSize.width, height: modelFeedSize.height)
+            .frame(width: modelBaseFeedSize.width, height: modelBaseFeedSize.height)
+            .scaleEffect(modelBaseFeedSize.width > 0 ? modelFeedSize.width / modelBaseFeedSize.width : 1)
         }
         .clipped()
     }
@@ -80,6 +81,11 @@ extension CameraView.CameraPreviewArea {
     #else
     PreviewPlayerView(previewModel: previewModel)
     #endif
+  }
+
+  /// 작가 화면처럼 영상 뷰는 4:3 크기로 두고 16:9 확대는 배율로 보인다.
+  private var modelBaseFeedSize: CGSize {
+    PhotoAspectRatioGeometry.cameraFeedSize(previewWidth: cameraViewModel.previewWidth, ratio: .ratio4x3)
   }
 
   private var modelFeedSize: CGSize {

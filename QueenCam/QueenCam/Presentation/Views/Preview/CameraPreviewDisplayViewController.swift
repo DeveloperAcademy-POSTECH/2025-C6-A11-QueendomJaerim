@@ -97,7 +97,16 @@ final class SampleBufferDisplayView: UIView {
 
   override func layoutSubviews() {
     super.layoutSubviews()
-    videoLayer?.removeFromSuperlayer()
+
+    // 애니메이션 중에는 계속 불리므로, 레이어를 다시 만들면 깜빡인다.
+    if let videoLayer {
+      CATransaction.begin()
+      CATransaction.setDisableActions(true)
+      videoLayer.frame = bounds
+      CATransaction.commit()
+      return
+    }
+
     let videoLayer = AVSampleBufferDisplayLayer()
     videoLayer.backgroundColor = UIColor.black.cgColor
     videoLayer.frame = bounds
@@ -210,6 +219,7 @@ extension SampleBufferDisplayView {
       logger.error("video layer error \(error)")
       isCurrentlyUnstable = true
       resetAllChecks()  // 에러는 심각하므로 모든 기준점 리셋
+      renderer.flush()  // 실패 상태의 렌더러는 flush해야 다시 받는다
     } else {
       // 백프레셔: 렌더러가 준비 안된 경우
       logger.warning("video layer has no error but not enqueued. Backpressure.")
