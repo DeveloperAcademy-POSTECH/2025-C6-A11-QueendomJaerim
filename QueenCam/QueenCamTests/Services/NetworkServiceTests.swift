@@ -261,7 +261,7 @@ struct NetworkServiceTests {
     let mockNM = MockNetworkManager()
     let service = NetworkService(networkManager: mockNM, connectionManager: MockConnectionManager())
 
-    let payload = VersionExchangePayload(version: VersionUtils.currentVersion, requiredMinimumVersion: 0)
+    let payload = VersionExchangePayload(version: VersionUtils.minimumVersionCompatibleWith, requiredMinimumVersion: 0)
     mockNM.emitNetwork(.myVersion(payload))
     try await Task.sleep(nanoseconds: 50_000_000)
 
@@ -297,7 +297,7 @@ struct NetworkServiceTests {
     let mockNM = MockNetworkManager()
     let service = NetworkService(networkManager: mockNM, connectionManager: MockConnectionManager())
 
-    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.currentVersion, requiredMinimumVersion: 0)))
+    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.minimumVersionCompatibleWith, requiredMinimumVersion: 0)))
     try await Task.sleep(nanoseconds: 50_000_000)
     #expect(service.isCounterpartVersionVerified)
 
@@ -311,7 +311,7 @@ struct NetworkServiceTests {
     let mockNM = MockNetworkManager()
     let service = NetworkService(networkManager: mockNM, connectionManager: MockConnectionManager())
 
-    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.currentVersion, requiredMinimumVersion: 0)))
+    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.minimumVersionCompatibleWith, requiredMinimumVersion: 0)))
     try await Task.sleep(nanoseconds: 50_000_000)
     #expect(service.isCounterpartVersionVerified)
 
@@ -326,7 +326,7 @@ struct NetworkServiceTests {
     let mockNM = MockNetworkManager()
     let service = NetworkService(networkManager: mockNM, connectionManager: MockConnectionManager())
 
-    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.currentVersion, requiredMinimumVersion: 0)))
+    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.minimumVersionCompatibleWith, requiredMinimumVersion: 0)))
     try await Task.sleep(nanoseconds: 50_000_000)
     #expect(service.isCounterpartVersionVerified)
 
@@ -387,7 +387,7 @@ struct NetworkServiceTests {
     let mockCM = MockConnectionManager()
     let service = NetworkService(networkManager: mockNM, connectionManager: mockCM)
 
-    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.currentVersion, requiredMinimumVersion: 0)))
+    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.minimumVersionCompatibleWith, requiredMinimumVersion: 0)))
     try await Task.sleep(nanoseconds: 50_000_000)
     #expect(service.isCounterpartVersionVerified)
     let timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: false) { _ in }
@@ -408,7 +408,7 @@ struct NetworkServiceTests {
     let mockCM = MockConnectionManager()
     let service = NetworkService(networkManager: mockNM, connectionManager: mockCM)
 
-    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.currentVersion, requiredMinimumVersion: 0)))
+    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.minimumVersionCompatibleWith, requiredMinimumVersion: 0)))
     try await Task.sleep(nanoseconds: 50_000_000)
     #expect(service.isCounterpartVersionVerified)
     let timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: false) { _ in }
@@ -457,7 +457,7 @@ struct NetworkServiceTests {
     let mockNM = MockNetworkManager()
     let service = NetworkService(networkManager: mockNM, connectionManager: MockConnectionManager())
 
-    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.currentVersion, requiredMinimumVersion: 0)))
+    mockNM.emitNetwork(.myVersion(VersionExchangePayload(version: VersionUtils.minimumVersionCompatibleWith, requiredMinimumVersion: 0)))
     try await Task.sleep(nanoseconds: 50_000_000)
     service.handleVersionCheckTimer()
 
